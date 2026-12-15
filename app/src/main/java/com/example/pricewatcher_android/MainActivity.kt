@@ -4,13 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.pricewatcher_android.data.model.Product
 import com.example.pricewatcher_android.ui.theme.PriceWatcherAndroidTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +13,29 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PriceWatcherAndroidTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                val product1 = Product(
+                    id = 0,
+                    name = "iPhone 15",
+                    price = 699.0,
+                    targetPrice = 599.0
+                )
+
+                val product2 = Product(
+                    id = 1,
+                    name = "Samsung S24",
+                    price = 649.0,
+                    targetPrice = 549.0
+                )
+
+                val product3 = Product(
+                    id = 2,
+                    name = "Xiaomi 14",
+                    price = 599.0,
+                    targetPrice = 499.0
+                )
+
+                val products = listOf<Product>(product1, product2, product3)
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    PriceWatcherAndroidTheme {
-        Greeting("Android")
     }
 }
