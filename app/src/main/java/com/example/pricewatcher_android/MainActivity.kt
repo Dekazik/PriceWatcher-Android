@@ -13,28 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PriceWatcherAndroidTheme {
-                val product1 = Product(
-                    id = 0,
-                    name = "iPhone 15",
-                    price = 699.0,
-                    targetPrice = 599.0
-                )
 
-                val product2 = Product(
-                    id = 1,
-                    name = "Samsung S24",
-                    price = 649.0,
-                    targetPrice = 549.0
-                )
-
-                val product3 = Product(
-                    id = 2,
-                    name = "Xiaomi 14",
-                    price = 599.0,
-                    targetPrice = 499.0
-                )
-
-                val products = listOf<Product>(product1, product2, product3)
             }
         }
     }
