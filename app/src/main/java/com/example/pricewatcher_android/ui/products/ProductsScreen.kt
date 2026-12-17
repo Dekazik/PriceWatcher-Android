@@ -6,25 +6,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Text
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.pricewatcher_android.data.model.Product
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
@@ -70,7 +69,11 @@ fun ProductsScreen(productsViewModel: ProductsViewModel) {
                     .weight(1f)
                     .padding(top = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) { items(products){ product ->
+            ) { items(
+                items = products,
+                key = { product -> product.id }
+            )
+            { product ->
                 Card {
                     Column(modifier = Modifier.padding(8.dp)) {
                         Text("Name: ${ product.name }")
@@ -136,13 +139,11 @@ fun ProductsScreen(productsViewModel: ProductsViewModel) {
                             }
                             hasError = true
                         } else{
-                            val newProduct = Product(
-                                id = 2,
-                                name = productName,
-                                price = price,
-                                targetPrice = targetPrice,
+                            productsViewModel.addProduct(
+                                productName = productName,
+                                productPrice = price,
+                                productTargetPrice = targetPrice
                             )
-                            productsViewModel.addProduct(newProduct)
 
                             productName = ""
                             productPrice = ""

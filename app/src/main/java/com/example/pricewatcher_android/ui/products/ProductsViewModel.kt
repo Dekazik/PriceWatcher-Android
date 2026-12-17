@@ -46,7 +46,20 @@ class ProductsViewModel: ViewModel() {
         _products.value = updatedProducts
     }
 
-    fun addProduct(product: Product){
+    fun addProduct(
+        productName: String,
+        productPrice: Double,
+        productTargetPrice: Double,
+        ){
+        val nextId = (_products.value.maxOfOrNull { it.id } ?: -1) + 1
+
+        val product = Product(
+            id = nextId,
+            name = productName,
+            price = productPrice,
+            targetPrice = productTargetPrice
+        )
+
         _products.value += product
     }
 }
