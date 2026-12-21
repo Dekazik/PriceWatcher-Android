@@ -2,6 +2,7 @@ package com.example.pricewatcher_android.ui.products
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,6 +40,10 @@ fun ProductsScreen(productsViewModel: ProductsViewModel) {
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    var showEditDialog by remember { mutableStateOf(false) }
+    var productId by remember { mutableStateOf<Int?>(null) }
+    var editPrice by remember { mutableStateOf("")}
 
 
     Scaffold(
@@ -79,8 +84,18 @@ fun ProductsScreen(productsViewModel: ProductsViewModel) {
                         Text("Name: ${ product.name }")
                         Text("Price: ${product.price} €")
                         Text("TargetPrice: ${product.targetPrice} €")
-                        Button(onClick = { productsViewModel.deleteProduct(product.id)}) {
-                            Text("Delete")
+                        Row(horizontalArrangement = Arrangement.SpaceBetween) {
+                            Button(onClick = {
+                                productId = product.id
+                                editPrice = product.price.toString()
+                                showEditDialog = true
+                            }) {
+                                Text("Edit")
+                            }
+                            Button(onClick = { productsViewModel.deleteProduct(product.id)}) {
+                                Text("Delete")
+                            }
+
                         }
                     }
 
@@ -88,6 +103,54 @@ fun ProductsScreen(productsViewModel: ProductsViewModel) {
 
             } }
         }
+    }
+
+
+    if (showEditDialog){
+        AlertDialog(
+            onDismissRequest = {
+                showEditDialog = false
+            },
+            title = {
+                Text("Edit product")
+            },
+            text = {
+                OutlinedTextField(
+                    value = editPrice,
+                    onValueChange = {
+                        editPrice = it
+                        hasError = false
+                    },
+                    label = { Text("New price") },
+
+                    isError = hasError && editPrice.toDoubleOrNull() == null
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val newPrice = editPrice.toDoubleOrNull()
+                    if(newPrice == null) {
+
+                        hasError = true
+
+                        scope.launch {
+                            snackbarHostState.showSnackbar("Enter valid price")
+                        }
+                    }else{
+                        productId?.let { id ->
+                            productsViewModel.updatePrice(id, newPrice)
+                        }
+                        showEditDialog = false
+                    }
+                }){
+                    Text("Save")
+                }
+
+
+
+
+            }
+        )
     }
 
     if (showDialog) {
