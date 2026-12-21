@@ -79,6 +79,9 @@ fun ProductsScreen(productsViewModel: ProductsViewModel) {
                         Text("Name: ${ product.name }")
                         Text("Price: ${product.price} €")
                         Text("TargetPrice: ${product.targetPrice} €")
+                        Button(onClick = { productsViewModel.deleteProduct(product.id)}) {
+                            Text("Delete")
+                        }
                     }
 
                 }
