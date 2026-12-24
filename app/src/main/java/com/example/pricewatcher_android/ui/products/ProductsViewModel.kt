@@ -1,49 +1,37 @@
 package com.example.pricewatcher_android.ui.products
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.pricewatcher_android.data.model.Product
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.pricewatcher_android.data.repository.ProductsRepository
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
+class ProductsViewModel(
+    private val repository: ProductsRepository
+): ViewModel() {
 
-class ProductsViewModel: ViewModel() {
-    private val _products: MutableStateFlow<List<Product>> = MutableStateFlow<List<Product>>(value = listOf(
-        Product(
-            id = 0,
-            name = "iPhone 15",
-            price = 699.0,
-            targetPrice = 599.0
-        ),
-        Product(
-            id = 1,
-            name = "Samsung S24",
-            price = 649.0,
-            targetPrice = 549.0
-        ),
-        Product(
-            id = 2,
-            name = "Xiaomi 14",
-            price = 599.0,
-            targetPrice = 499.0
+    val products: StateFlow<List<Product>> = repository
+        .getProducts()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
         )
-    ) )
 
-    val products: StateFlow<List<Product>> = _products
 
     fun updatePrice(id: Int, newPrice: Double) {
-        val updatedProducts = _products.value.map { product ->
-            if (product.id == id){
-                product.copy(price = newPrice)
-            }else{
-                product
-            }
+        viewModelScope.launch {
+            repository.updatePrice(id,newPrice)
         }
-        _products.value = updatedProducts
     }
 
     fun deleteProduct(id: Int){
-        val updatedProducts = _products.value.filter { it.id != id }
-        _products.value = updatedProducts
+        viewModelScope.launch {
+            repository.deleteProduct(id)
+        }
     }
 
     fun addProduct(
@@ -51,16 +39,17 @@ class ProductsViewModel: ViewModel() {
         productPrice: Double,
         productTargetPrice: Double,
         ){
-        val nextId = (_products.value.maxOfOrNull { it.id } ?: -1) + 1
-
-        val product = Product(
-            id = nextId,
+        val newProduct: Product = Product(
+            id = 0,
             name = productName,
             price = productPrice,
             targetPrice = productTargetPrice
         )
 
-        _products.value += product
+
+        viewModelScope.launch {
+            repository.insertProduct(newProduct)
+        }
     }
 }
 
